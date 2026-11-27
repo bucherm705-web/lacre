@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lanzar una edición · Lacre</title>
+  <meta name="theme-color" content="#eee7da">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="ficha-layout">
+      <aside class="ficha-aside">
+        <span class="kicker">Para bodegas</span>
+        <h1>Lanzar una <em>edición</em></h1>
+        <p>Una edición es un lote numerado de botellas con la etiqueta de un artista. Al firmar esta ficha quedan registrados en Hedera:</p>
+        <ol>
+          <li><span>Una <b>colección NFT</b> con un certificado por botella y la regalía del artista grabada en el token.</span></li>
+          <li><span>Un <b>libro de trazabilidad</b> para el embotellado, los despachos y cada botella reclamada.</span></li>
+          <li><span>Un <b>QR y un código secreto</b> por botella, listos para imprimir.</span></li>
+        </ol>
+        <p class="note" id="mode-note" hidden></p>
+      </aside>
+
+      <form class="ficha" id="form" novalidate>
+        <div class="ficha-head">
+          <span class="t">Ficha <i>técnica</i></span>
+          <span class="sc" id="fecha"></span>
+        </div>
+
+        <fieldset>
+          <legend><span class="n">01</span>La obra</legend>
+          <div class="grid">
+            <div class="f full">
+              <span class="lab" id="label-lab">Arte de la etiqueta</span>
+              <label class="upload" for="label" aria-describedby="label-lab">
+                <span class="slot"><img id="thumb" alt=""><span id="slot-n" aria-hidden="true">Nº</span></span>
+                <span><strong>Elegí la imagen de la etiqueta</strong><br><small>JPG, PNG o WebP, hasta 8 MB. Se guarda su huella SHA-256.</small></span>
+                <input id="label" name="label" type="file" accept="image/png,image/jpeg,image/webp" required>
+              </label>
+            </div>
+            <div class="f"><label for="artist">Artista de la etiqueta</label><input id="artist" name="artist" required placeholder="Nombre y apellido"></div>
+            <div class="f">
+              <label for="royaltyPct">Regalía por reventa</label>
+              <select id="royaltyPct" name="royaltyPct"><option value="5">5 %</option><option value="10" selected>10 %</option><option value="15">15 %</option></select>
+            </div>
+            <div class="f full">
+              <label for="artistAccount">Cuenta Hedera del artista</label>
+              <input id="artistAccount" name="artistAccount" placeholder="0.0.12345" pattern="0\.0\.\d+">
+              <small>Opcional. Recibe las regalías. Si queda vacía, la plataforma las guarda en custodia para el artista.</small>
+            </div>
+            <div class="f full">
+              <label for="labelStory">Sobre la etiqueta</label>
+              <textarea id="labelStory" name="labelStory" placeholder="Qué inspiró la obra, la técnica, su relación con el viñedo…"></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">02</span>El vino</legend>
+          <div class="grid">
+            <div class="f"><label for="winery">Bodega</label><input id="winery" name="winery" required placeholder="Bodega Los Cerros"></div>
+            <div class="f"><label for="wine">Nombre del vino</label><input id="wine" name="wine" required placeholder="Gran Malbec"></div>
+            <div class="f"><label for="varietal">Varietal</label><input id="varietal" name="varietal" placeholder="Malbec"></div>
+            <div class="f"><label for="vintage">Cosecha</label><input id="vintage" name="vintage" inputmode="numeric" placeholder="2023"></div>
+            <div class="f full"><label for="region">Origen</label><input id="region" name="region" placeholder="Valle de Uco, Mendoza"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="n">03</span>La tirada</legend>
+          <div class="tirada">
+            <div class="f">
+              <label for="bottles">Botellas</label>
+              <input id="bottles" name="bottles" type="number" min="1" max="100" value="24" required>
+            </div>
+            <small style="font-style:italic;color:var(--ink-3);padding-bottom:.5rem">Cada una sale numerada, con su certificado y su código bajo la cápsula. Hasta 100 en el prototipo.</small>
+          </div>
+        </fieldset>
+
+        <div class="ficha-foot">
+          <button class="btn" type="submit" id="go">Crear edición</button>
+          <div id="msg" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { chrome, send, esc } from '/app.js'
+    const cfg = await chrome('nueva')
+    document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })
+    if (cfg.mode !== 'testnet') {
+      const n = document.getElementById('mode-note')
+      n.hidden = false
+      n.textContent = 'Modo simulado. Configurá OPERATOR_ID y OPERATOR_KEY en .env para crear la edición en Hedera Testnet.'
+    }
+    const file = document.getElementById('label')
+    file.addEventListener('change', () => {
+      if (!file.files[0]) return
+      document.getElementById('thumb').src = URL.createObjectURL(file.files[0])
+      document.getElementById('slot-n').hidden = true
+    })
+
+    const form = document.getElementById('form')
+    const msg = document.getElementById('msg')
+    const steps = ['Subiendo la etiqueta', 'Abriendo el libro de trazabilidad (HCS)', 'Creando la colección con regalía (HTS)', 'Numerando las botellas']
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      if (!form.reportValidity()) return
+      const go = document.getElementById('go')
+      go.disabled = true
+      go.textContent = 'Creando…'
+      let i = 0
+      const draw = () => { msg.className = 'msg'; msg.innerHTML = `Registrando en ${esc(cfg.network)}. Puede tardar unos segundos.<ul>${steps.map((s, k) => `<li class="${k < i ? 'done' : ''}">${s}</li>`).join('')}</ul>` }
+      draw()
+      const t = setInterval(() => { if (i < steps.length - 1) { i++; draw() } }, 2200)
+      try {
+        const { edition } = await send('/api/editions', { method: 'POST', body: new FormData(form) })
+        clearInterval(t)
+        location.href = `/edicion?id=${encodeURIComponent(edition.tokenId)}`
+      } catch (err) {
+        clearInterval(t)
+        msg.className = 'msg err'
+        msg.textContent = err.message
+        go.disabled = false
+        go.textContent = 'Crear edición'
+      }
+    })
+  </script>
+</body>
+</html>

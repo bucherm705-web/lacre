@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lacre · Vino de edición limitada con arte verificable</title>
+  <meta name="description" content="Bodegas y artistas lanzan ediciones limitadas. Cada botella tiene su certificado en Hedera, detecta copias y le paga regalías al artista.">
+  <meta name="theme-color" content="#eee7da">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="portada" aria-labelledby="titulo">
+      <span class="folio-v" aria-hidden="true">Pliego I · Mendoza</span>
+      <h1 id="titulo">Cada botella, <em>firmada.</em><span class="l2">Cada copia, <em class="wine">descubierta.</em></span></h1>
+      <div class="lado">
+        <span class="num" aria-hidden="true">i.</span>
+        <div>
+          <p>Bodegas de Mendoza y artistas locales lanzan ediciones cortas, numeradas a mano. Cada botella lleva su certificado en Hedera: quien la compra escanea la contraetiqueta, comprueba que es auténtica y se queda con la obra. El artista cobra en cada reventa.</p>
+          <a class="arrow-link" href="/nueva">Lanzar una edición <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="roles" aria-label="Qué gana cada uno">
+      <div>
+        <span class="sc"><span class="roman">I.</span>Para la bodega</span>
+        <h3>Copias que se delatan solas</h3>
+        <p>Si alguien clona el QR en una botella falsa, la página avisa que esa botella ya tiene dueño. Y por primera vez sabés quién toma tu vino.</p>
+      </div>
+      <div>
+        <span class="sc"><span class="roman">II.</span>Para el artista</span>
+        <h3>Regalía en cada reventa</h3>
+        <p>La etiqueta es una obra numerada. Su porcentaje queda grabado en el token y la red lo paga en cada reventa, sin intermediarios.</p>
+      </div>
+      <div>
+        <span class="sc"><span class="roman">III.</span>Para quien la compra</span>
+        <h3>Una pieza de colección</h3>
+        <p>Escanea, ve el recorrido de la botella desde el embotellado y, con el código bajo la cápsula, se queda con la etiqueta digital en su billetera.</p>
+      </div>
+    </section>
+
+    <div class="cabeza">
+      <h2>La <em>cava</em></h2>
+      <span class="kicker" id="count"></span>
+    </div>
+    <div class="cava" id="cava"><p class="loading">Bajando las botellas…</p></div>
+  </main>
+
+  <script type="module">
+    import { chrome, esc, metaLine } from '/app.js'
+    chrome('cava')
+    const list = await fetch('/api/editions').then((r) => r.json())
+    document.getElementById('count').textContent = list.length ? `${list.length} ${list.length === 1 ? 'edición' : 'ediciones'} en la red` : ''
+    document.getElementById('cava').innerHTML = list.length
+      ? list.map((e) => `
+        <a class="rotulo" href="/edicion?id=${encodeURIComponent(e.tokenId)}" aria-label="${esc(e.wine)} ${esc(e.vintage)}, de ${esc(e.winery)}. Etiqueta de ${esc(e.artist)}. ${e.claimed} de ${e.bottles} botellas reclamadas.">
+          <div class="r-top"><span>${esc(e.winery)}</span><span>${esc(e.tokenId)}</span></div>
+          <div class="art"><img src="${esc(e.image)}" alt="" loading="lazy"></div>
+          <div class="r-body">
+            <div class="r-wine">${esc(e.wine)}</div>
+            <div class="r-meta">${metaLine([e.vintage && `Cosecha ${e.vintage}`, e.varietal, e.region?.split(',')[0]])}</div>
+            <div class="r-artist">etiqueta de ${esc(e.artist)}</div>
+          </div>
+          <div class="r-foot"><span>Tirada de ${e.bottles}</span><span><b>${e.claimed}</b> con dueño</span></div>
+        </a>`).join('')
+      : `<div class="vacio">Todavía no hay ediciones en la cava.<br><br><a class="arrow-link" href="/nueva">Lanzar la primera <span aria-hidden="true">→</span></a></div>`
+  </script>
+</body>
+</html>

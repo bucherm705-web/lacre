@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Botella · Lacre</title>
+  <meta name="theme-color" content="#eee7da">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="botella" id="root"><p class="loading">Verificando la botella…</p></main>
+  <script type="module">
+    import { chrome, esc, timeline, pad, metaLine } from '/app.js'
+    const cfg = await chrome()
+    const q = new URLSearchParams(location.search)
+    const t = q.get('t'), s = q.get('s')
+    const root = document.getElementById('root')
+
+    // Sello de lámina dorada, borde festoneado, texto en círculo.
+    const sello = (n) => {
+      const scallops = Array.from({ length: 30 }, (_, i) => {
+        const a = (i / 30) * Math.PI * 2
+        return `<circle cx="${(60 + Math.cos(a) * 54).toFixed(2)}" cy="${(60 + Math.sin(a) * 54).toFixed(2)}" r="6.4"/>`
+      }).join('')
+      return `<div class="sello" role="img" aria-label="Sello: auténtica, sin reclamar">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="arco" d="M60,60 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs>
+          <g fill="#a8823a">${scallops}<circle cx="60" cy="60" r="54"/></g>
+          <circle cx="60" cy="60" r="49" fill="none" stroke="#f5f0e6" stroke-width=".8"/>
+          <circle cx="60" cy="60" r="30" fill="none" stroke="#f5f0e6" stroke-width=".8"/>
+          <text fill="#f5f0e6" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="10.5" letter-spacing="1.6">
+            <textPath href="#arco" textLength="248" lengthAdjust="spacing">AUTÉNTICA · SIN RECLAMAR · AUTÉNTICA ·</textPath>
+          </text>
+          <text x="60" y="58" text-anchor="middle" fill="#f5f0e6" font-family="Bodoni Moda, serif" font-style="italic" font-size="11">Nº</text>
+          <text x="60" y="76" text-anchor="middle" fill="#f5f0e6" font-family="Bodoni Moda, serif" font-style="italic" font-size="20">${esc(n)}</text>
+        </svg>
+      </div>`
+    }
+
+    async function load() {
+      const res = await fetch(`/api/bottles/${encodeURIComponent(t)}/${encodeURIComponent(s)}`)
+      if (!res.ok) {
+        root.innerHTML = `<section class="no-existe">
+            <p class="sc" style="color:var(--wine)">Atención</p>
+            <h1>Esta botella no figura en ninguna edición registrada</h1>
+            <p>Si el QR venía pegado en una botella, puede ser una falsificación. Consultá con la bodega antes de abrirla.</p>
+          </section>`
+        return
+      }
+      const b = await res.json()
+      const e = b.edition
+      const n = pad(b.serial, e.bottles)
+      document.title = `${b.claimed ? 'Ya tiene dueño · ' : ''}Botella ${b.serial} de ${e.bottles} · ${e.wine}`
+      const claimedDate = b.claimedAt ? new Date(b.claimedAt).toLocaleDateString('es-AR', { dateStyle: 'long' }) : ''
+
+      const verdict = b.claimed
+        ? `<section class="veredicto alerta" role="alert">
+             <h1 class="estado">Esta botella ya tiene dueño</h1>
+             <p class="datos">Reclamada el <b>${esc(claimedDate)}</b> por la cuenta <b>${esc(b.claimedBy)}</b></p>
+             ${b.claimLink ? `<p><a href="${b.claimLink}" target="_blank" rel="noopener">Ver la transacción en HashScan</a></p>` : ''}
+             <div class="aviso"><strong>Si la estás comprando cerrada, no es esta botella.</strong>El QR pudo haber sido copiado de otra. Antes de pagarla, avisale a ${esc(e.winery)}.</div>
+           </section>`
+        : `<section class="veredicto ok">
+             <h1 class="estado">Botella auténtica, sin reclamar</h1>
+             <p>Existe en la edición de ${esc(e.winery)} y nadie la reclamó todavía. Si es tuya, reclamala con el código que está debajo de la cápsula.</p>
+           </section>`
+
+      root.innerHTML = `
+        <div class="b-main">
+        <div class="cert-line"><span>Certificado de botella</span><span>${esc(e.tokenId)} / ${b.serial}</span></div>
+        <article class="etiqueta ${b.claimed ? 'tachada' : ''}" aria-label="Etiqueta de la botella ${b.serial} de ${e.bottles}">
+          <div class="etiqueta-in">
+            <div class="winery">${esc(e.winery)}</div>
+            <div class="orn" aria-hidden="true">edición de autor</div>
+            <div class="wine">${esc(e.wine)}</div>
+            <div class="meta">${metaLine([e.vintage && `Cosecha ${e.vintage}`, e.varietal, e.region, '750 ml'])}</div>
+            <div class="numero" aria-label="Botella ${b.serial} de ${e.bottles}">
+              <span class="no" aria-hidden="true">N<sup>o</sup></span>
+              <span class="n" aria-hidden="true">${n}</span>
+              <span class="de" aria-hidden="true">de ${e.bottles}</span>
+            </div>
+            <div class="artist"><span>Etiqueta de</span>${esc(e.artist)}</div>
+          </div>
+          ${b.claimed
+            ? `<div class="goma" aria-hidden="true"><span class="g1">Botella Nº ${n} · reclamada</span><span class="g2">Ya tiene dueño</span><span class="g3">${esc(claimedDate)}</span></div>`
+            : sello(n)}
+        </article>
+        ${verdict}
+
+        ${b.claimed ? '' : `
+        <form class="talon" id="claim">
+          <span class="cortar" aria-hidden="true">Bajo la cápsula</span>
+          <h3>Reclamar mi botella</h3>
+          <p>El certificado pasa a tu billetera y queda a tu nombre. Podés coleccionarlo o revenderlo; si lo revendés, ${esc(e.artist)} cobra su ${esc(e.royaltyPct)} %.</p>
+          <div class="f"><label for="code">Código bajo la cápsula</label><input id="code" name="code" required maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div>
+          <div class="f"><label for="account">Tu cuenta Hedera</label><input id="account" name="account" required pattern="0\\.0\\.\\d+" inputmode="decimal" placeholder="0.0.12345">
+            <small>La encontrás en HashPack. Si no tenés, creá una gratis en hashpack.app.</small></div>
+          <button class="btn" type="submit">Reclamar botella</button>
+          <div id="claim-msg" role="status" aria-live="polite"></div>
+        </form>`}
+        </div>
+
+        <div class="b-aside">
+        <section class="bloque">
+          <h2>La <em>etiqueta</em></h2>
+          <figure class="obra">
+            <img src="${esc(e.image)}" alt="Etiqueta de ${esc(e.artist)} para ${esc(e.wine)}">
+            <figcaption>
+              <div class="quien">Obra original de <b>${esc(e.artist)}</b></div>
+              ${e.labelStory ? `<p class="relato">${esc(e.labelStory)}</p>` : ''}
+              <div class="regalia"><b>${esc(e.royaltyPct)} %</b><span>de cada reventa vuelve a ${esc(e.artist)}. Está grabado en el token, no en un contrato de papel.</span></div>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="bloque">
+          <h2>De la bodega <em>a tus manos</em></h2>
+          ${timeline(b.events.filter((x) => x.data?.type !== 'BOTELLA_RECLAMADA' || x.data?.serial === b.serial))}
+        </section>
+
+        <p class="pie-cert"><span class="sc">Constancia</span>Este certificado es el NFT ${esc(e.tokenId)}, serial ${b.serial}, en ${esc(cfg.network)}.
+          ${e.links.token ? `<a href="${e.links.token}" target="_blank" rel="noopener">Verificalo en HashScan</a>.` : ''}
+          Esta página fue escaneada ${b.scans} ${b.scans === 1 ? 'vez' : 'veces'}.</p>
+        </div>`
+
+      const form = document.getElementById('claim')
+      form?.addEventListener('submit', async (ev) => {
+        ev.preventDefault()
+        if (!form.reportValidity()) return
+        const m = document.getElementById('claim-msg')
+        const btn = form.querySelector('button')
+        btn.disabled = true
+        m.className = 'msg'; m.textContent = 'Transfiriendo el certificado a tu billetera…'
+        try {
+          const r = await fetch(`/api/bottles/${encodeURIComponent(t)}/${encodeURIComponent(s)}/claim`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form)))
+          })
+          const body = await r.json()
+          if (!r.ok) throw new Error(body.error)
+          m.className = 'msg ok'
+          m.textContent = body.pending ? 'Listo. Aceptá el NFT desde HashPack para terminar.' : 'Listo. La botella ya es tuya.'
+          setTimeout(load, cfg.mode === 'testnet' ? 4000 : 800)
+        } catch (err) {
+          m.className = 'msg err'; m.textContent = err.message
+          btn.disabled = false
+        }
+      })
+    }
+    load()
+  </script>
+</body>
+</html>

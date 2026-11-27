@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edición · Lacre</title>
+  <meta name="theme-color" content="#eee7da">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="wrap" id="root"><p class="loading">Consultando la red…</p></main>
+  <script type="module">
+    import { chrome, send, esc, timeline, pad, metaLine } from '/app.js'
+    const cfg = await chrome()
+    const id = new URLSearchParams(location.search).get('id')
+    const root = document.getElementById('root')
+    const link = (href, text) => (href ? `<a href="${href}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text))
+    const fact = (dt, dd) => `<div><dt>${dt}</dt><span class="leader" aria-hidden="true"></span><dd>${dd}</dd></div>`
+
+    async function load() {
+      const res = await fetch(`/api/editions/${encodeURIComponent(id)}`)
+      if (!res.ok) { root.innerHTML = `<div class="vacio" style="margin:3rem 0">No encontramos la edición ${esc(id)}.</div>`; return }
+      const { edition: e, bottles, events, chain, verifiedOnChain } = await res.json()
+      document.title = `${e.wine} ${e.vintage} · Lacre`
+      const royalty = chain?.royalty || { pct: e.royaltyPct, collector: e.royaltyCollector }
+      root.innerHTML = `
+        <section class="ed-hero">
+          <figure class="montaje">
+            <img src="${esc(e.image)}" alt="Etiqueta de ${esc(e.artist)} para ${esc(e.wine)}">
+            <figcaption><span>Obra original</span><span>${esc(e.artist)}</span></figcaption>
+          </figure>
+          <div class="ed-head">
+            <div class="kicker">${metaLine([e.winery, e.region, e.varietal])}</div>
+            <h1>${esc(e.wine)}${e.vintage ? ` <span class="v">${esc(e.vintage)}</span>` : ''}</h1>
+            <div class="by">etiqueta de ${esc(e.artist)}</div>
+            ${e.labelStory ? `<p class="story">${esc(e.labelStory)}</p>` : ''}
+            <dl class="facts">
+              ${fact('Colección NFT', link(e.links.token, e.tokenId))}
+              ${fact('Trazabilidad', link(e.links.topic, `Topic ${e.topicId}`))}
+              ${fact('Regalía del artista', `${esc(royalty.pct)} % para ${esc(royalty.collector)}${e.royaltyFallback ? ' (en custodia)' : ''}`)}
+              ${fact('Huella de la etiqueta', `<code title="${esc(e.imageHash)}">${esc(e.imageHash.slice(0, 12))}…${esc(e.imageHash.slice(-6))}</code>`)}
+              ${fact('Estado en la red', verifiedOnChain ? 'Leído en vivo desde el Mirror Node' : cfg.mode === 'testnet' ? 'Indexando, recargá en unos segundos' : 'Modo simulado')}
+            </dl>
+
+            <div class="tiraje">
+              <div class="tiraje-head">
+                <h2><em>${e.claimed}</em> de ${e.bottles} con dueño</h2>
+                <span class="kicker">Tirada numerada</span>
+              </div>
+              <div class="botellas">${bottles.map((b) => `<a class="${b.claimed ? 'claimed' : ''}" href="/botella?t=${encodeURIComponent(e.tokenId)}&s=${b.serial}" aria-label="Botella ${b.serial}${b.claimed ? ', reclamada' : ', en circulación'}">${pad(b.serial, e.bottles)}</a>`).join('')}</div>
+              <div class="legend"><span><i></i>En circulación</span><span><i class="f"></i>Reclamada por su dueño</span></div>
+              <div class="acciones"><a class="btn line" href="/etiquetas?id=${encodeURIComponent(e.tokenId)}">Imprimir QR y códigos</a></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ed-libro">
+          <div>
+            <div class="sec-title"><h2>Libro de <em>trazabilidad</em></h2></div>
+            <p class="lede">Cada asiento queda sellado por consenso de Hedera, con fecha y orden que nadie puede alterar. El folio es el número de mensaje del registro.</p>
+            ${timeline(events)}
+          </div>
+          <form class="boleta" id="ev">
+            <div>
+              <span class="kicker">Boleta de movimiento</span>
+              <h3>Registrar un paso</h3>
+            </div>
+            <p>Para la bodega y su cadena de distribución.</p>
+            <div class="f"><label for="type">Paso</label>
+              <select id="type" name="type">${Object.entries(cfg.eventTypes).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+            <div class="f"><label for="actor">Responsable</label><input id="actor" name="actor" required placeholder="Distribuidora Andina"></div>
+            <div class="f"><label for="detail">Detalle</label><textarea id="detail" name="detail" placeholder="Lote completo, 4 cajas, destino Buenos Aires"></textarea></div>
+            <button class="btn" type="submit">Registrar paso</button>
+            <div id="ev-msg" role="status" aria-live="polite"></div>
+          </form>
+        </section>`
+
+      document.getElementById('ev').addEventListener('submit', async (ev) => {
+        ev.preventDefault()
+        const f = ev.target
+        if (!f.reportValidity()) return
+        const m = document.getElementById('ev-msg')
+        f.querySelector('button').disabled = true
+        m.className = 'msg'; m.textContent = 'Enviando a la red…'
+        try {
+          await send(`/api/editions/${e.tokenId}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) })
+          m.className = 'msg ok'; m.textContent = 'Paso registrado.'
+          setTimeout(load, cfg.mode === 'testnet' ? 4000 : 400)
+        } catch (err) {
+          m.className = 'msg err'; m.textContent = err.message
+          f.querySelector('button').disabled = false
+        }
+      })
+    }
+    id ? load() : (location.href = '/')
+  </script>
+</body>
+</html>

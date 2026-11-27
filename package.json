@@ -1,0 +1,23 @@
+{
+  "name": "lacre",
+  "version": "1.0.0",
+  "description": "Lacre: autenticidad por botella y regalías para el artista, sobre Hedera",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@hiero-ledger/sdk": "^2.79.0",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "multer": "^1.4.4",
+    "qrcode": "^1.5.4"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

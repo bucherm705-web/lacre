@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pliego de etiquetas · Lacre</title>
+  <meta name="theme-color" content="#eee7da">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="wrap" id="root"><p class="loading">Preparando el pliego…</p></main>
+  <script type="module">
+    import { chrome, send, esc, pad } from '/app.js'
+    await chrome()
+    const id = new URLSearchParams(location.search).get('id')
+    const root = document.getElementById('root')
+    const PER_PAGE = 15
+    try {
+      const { edition: e, labels } = await send(`/api/editions/${encodeURIComponent(id)}/labels`)
+      document.title = `Pliego · ${e.wine} ${e.vintage} · Lacre`
+      const pages = []
+      for (let i = 0; i < labels.length; i += PER_PAGE) pages.push(labels.slice(i, i + PER_PAGE))
+      const tag = (l) => `
+        <div class="tag ${l.claimed ? 'claimed' : ''}">
+          <div class="tag-in">
+            <div class="tag-front">
+              <img src="/api/qr/${encodeURIComponent(e.tokenId)}/${l.serial}.svg" alt="QR de la botella ${l.serial}">
+              <div>
+                <div class="no">N<sup>o</sup> ${pad(l.serial, e.bottles)}<small>de ${e.bottles}</small></div>
+                <div class="w">${esc(e.wine)} ${esc(e.vintage)}<br>${esc(e.winery)}</div>
+              </div>
+            </div>
+            <div class="tag-cut"><span>Cortar · va bajo la cápsula</span></div>
+            <div class="tag-code">
+              <div class="lab">Código de reclamo${l.claimed ? ' · <span class="st">ya reclamada</span>' : ''}</div>
+              <div class="code">${esc(l.code)}</div>
+            </div>
+          </div>
+        </div>`
+      root.innerHTML = `
+        <div class="pliego-bar no-print">
+          <div>
+            <span class="kicker">Pliego de impresión · A4</span>
+            <h1>${esc(e.wine)} <em>${esc(e.vintage)}</em></h1>
+            <p>El QR va en la contraetiqueta. El código se corta por la línea de puntos y va <strong>debajo de la cápsula</strong>: solo lo ve quien abre la botella, y es lo que permite reclamarla. Guardá este pliego en un lugar seguro.</p>
+          </div>
+          <button class="btn" type="button" id="print">Imprimir pliego</button>
+        </div>
+        <div class="pliego-desk">${pages.map((p, k) => `
+          <section class="hoja" aria-label="Hoja ${k + 1} de ${pages.length}">
+            <div class="hoja-head"><b>${esc(e.wine)} ${esc(e.vintage)}</b><span>${esc(e.winery)} · ${esc(e.tokenId)} · Hoja ${k + 1} de ${pages.length}</span></div>
+            <div class="hoja-grid">${p.map(tag).join('')}</div>
+          </section>`).join('')}
+        </div>`
+      document.getElementById('print').addEventListener('click', () => print())
+    } catch (err) {
+      root.innerHTML = `<div class="vacio" style="margin:3rem 0">${esc(err.message)}</div>`
+    }
+  </script>
+</body>
+</html>
