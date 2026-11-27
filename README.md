@@ -20,6 +20,26 @@ Proyecto del equipo **Lacre** (Maria Jose Ortiz y Victoria Bucher) para el **VÉ
 
 > Nota sobre la carga inicial: el servidor gratuito de Render se duerme después de 15 minutos sin visitas. La primera visita puede tardar unos 50 segundos.
 
+## Probalo vos (para el jurado)
+
+Reservamos las botellas **6 a 12** de la edición demo para que el jurado pruebe el reclamo único en Hedera Testnet. Necesitás una cuenta de Testnet propia (por ejemplo, de https://portal.hedera.com o de HashPack en Testnet).
+
+1. Abrí la botella, por ejemplo la 7: https://lacre.onrender.com/botella?t=0.0.11639171&s=7. Debe decir **"Botella auténtica, sin reclamar"**.
+2. En "Reclamar mi botella", ingresá el código de la tabla y tu cuenta de Testnet. El NFT pasa a tu cuenta: verificalo en `https://hashscan.io/testnet/account/<tu cuenta>`.
+3. Recargá la página o intentá reclamarla de nuevo con otra cuenta: ahora dice **"Esta botella ya tiene dueño"**. Así se ve una copia.
+
+| Botella | Código bajo la cápsula |
+| --- | --- |
+| 6 | `J9VCZR` |
+| 7 | `LTHEQ6` |
+| 8 | `5J2LMA` |
+| 9 | `JM5ULH` |
+| 10 | `YPTK6H` |
+| 11 | `FZSKVR` |
+| 12 | `QS3XEH` |
+
+En una edición real, estos códigos solo se ven al abrir la botella; los publicamos acá únicamente para la demo. Si alguna ya fue reclamada, probá con la siguiente.
+
 ## El problema
 
 - **Quien compra** paga un vino de alta gama sin poder comprobar qué hay adentro. Hoy la falsificación se descubre por errores de imprenta (caso Enemigo Malbec, 2025). Un QR común se copia en segundos.
