@@ -1,41 +1,57 @@
 # Lacre
 
-**El lacre sellaba el corcho para probar que nadie había abierto la botella. Lacre hace lo mismo en digital. Ediciones limitadas de vino con etiqueta de artista. Cada botella tiene su certificado en Hedera, detecta copias y le paga regalías al artista.**
+**El lacre sellaba el corcho para probar que nadie había abierto la botella. Lacre hace lo mismo en digital, sobre Hedera.**
 
-Una bodega mendocina invita a un artista local a diseñar la etiqueta de una edición numerada. Cada botella es un NFT de la colección. El QR de la contraetiqueta muestra la historia de la botella, y el código oculto bajo la cápsula permite que quien la compró la **reclame una sola vez**. Si alguien copia el QR en una botella falsa, la página lo delata.
+Ediciones limitadas de vino con etiqueta de artista. Cada botella es un certificado en Hedera: detecta copias del QR y le paga regalías al artista en cada reventa.
 
-Proyecto para el **VÉRTICE Hackathon, Track Hedera** (Mendoza, 2026).
+- **Demo en vivo (Hedera Testnet):** https://lacre.onrender.com
+- **Botella de ejemplo:** https://lacre.onrender.com/botella?t=0.0.11639171&s=5 (sin reclamar) · https://lacre.onrender.com/botella?t=0.0.11639171&s=3 (ya tiene dueño)
+- **Colección en HashScan:** https://hashscan.io/testnet/token/0.0.11639171
+- **Libro de trazabilidad (HCS):** https://hashscan.io/testnet/topic/0.0.11639170
+- **Validación del problema:** [docs/VALIDACION.md](docs/VALIDACION.md)
+
+Proyecto del equipo **Lacre** (Maria Jose Ortiz y Victoria Bucher) para el **VÉRTICE Hackathon, Track Hedera** (Mendoza, 2026).
+
+> Nota sobre la carga inicial: el servidor gratuito de Render se duerme después de 15 minutos sin visitas. La primera visita puede tardar unos 50 segundos.
 
 ## El problema
 
-- **Falsificación**: los vinos premium y de edición limitada se rellenan o se reetiquetan. Un QR común no alcanza: se copia en segundos.
-- **Bodegas sin datos**: venden a través de distribuidores y vinotecas, y no saben quién toma su vino.
-- **Artistas sin ingresos recurrentes**: diseñan una etiqueta, cobran una vez, y la obra circula en miles de botellas sin volver a pagarles.
+- **Quien compra** paga un vino de alta gama sin poder comprobar qué hay adentro. Hoy la falsificación se descubre por errores de imprenta (caso Enemigo Malbec, 2025). Un QR común se copia en segundos.
+- **La bodega** vende por distribuidores y vinotecas: no sabe quién toma su vino ni dónde aparecen las copias.
+- **El artista** que diseña la etiqueta cobra una vez, aunque su obra circula en miles de botellas y se revende.
 
-Lo que ya existe (Matic Market, OpenVino, Drinksify, BlockBar) usa el NFT como **inversión o preventa**: comprás el token y después pedís la botella. Lacre va al revés: el NFT nace de la botella física, protege al consumidor y pone al artista en el centro.
+## La solución
 
-## Cómo funciona
-
-| Actor | Qué hace |
+| Actor | Qué hace en Lacre |
 | --- | --- |
-| Bodega | Lanza la edición: sube la etiqueta, elige cuántas botellas e imprime la hoja de QR y códigos. Registra embotellado, despachos y llegada a vinotecas. |
+| Bodega | Lanza la edición (vino, artista, etiqueta y tirada), imprime la hoja con QR y códigos, y registra embotellado, despachos y llegada a vinotecas. |
 | Artista | Su regalía queda grabada en el token. Cobra en cada reventa de la botella o de su certificado. |
-| Consumidor | Escanea el QR. Ve "auténtica, sin reclamar" o "esta botella ya tiene dueño". Con el código bajo la cápsula, reclama el NFT a su billetera. |
+| Quien compra | Escanea el QR antes de pagar y ve si es auténtica y su recorrido. Al abrirla, reclama el certificado con el código bajo la cápsula. |
 
-**Antifalsificación por reclamo único**: el código secreto solo se ve al abrir la botella y se guarda como hash. Cada botella puede reclamarse una sola vez. Un QR clonado muestra a quién y cuándo se reclamó la original. Después de 8 intentos fallidos la botella se bloquea.
+**Reclamo único**: el código secreto solo se ve al abrir la botella y se guarda como hash. Cada botella se reclama una sola vez. Un QR copiado muestra cuándo y por quién se reclamó la original. Después de 8 intentos fallidos, la botella se bloquea.
 
-## Uso de Hedera
+## Por qué blockchain y por qué Hedera
 
-| Servicio | Uso | Dónde |
-| --- | --- | --- |
-| **Hedera SDK** (`@hiero-ledger/sdk`) | Todas las transacciones | `lib/hedera.js` |
-| **Hedera Token Service** | Una colección NFT por edición, supply finito = cantidad de botellas | `createEditionToken` |
-| **HTS Custom Royalty Fee** | Regalía del artista grabada en el token. La cobra la red en toda reventa con pago | `createEditionToken` |
-| **HTS Mint por lotes** | Un serial por botella (lotes de 10), metadata HIP-412 | `mintBottles` |
-| **HTS Airdrop (HIP-904)** | Entrega del NFT al consumidor que reclama | `transferToBuyer` |
-| **Hedera Consensus Service** | Topic de trazabilidad por edición: creación, embotellado, despachos, cada reclamo | `createProvenanceTopic`, `submitEvent` |
-| **Mirror Node** | La página pública lee la trazabilidad, los dueños y la regalía desde la red | `getProvenance`, `getOwner`, `getTokenInfo` |
-| **IPFS (Pinata)** | Arte de la etiqueta y metadata (opcional, con `PINATA_JWT`) | `lib/ipfs.js` |
+| Servicio | Uso en Lacre | Por qué en Hedera y no en una base de datos | Código |
+| --- | --- | --- | --- |
+| **Hedera SDK** (`@hiero-ledger/sdk`) | Todas las transacciones | — | `lib/hedera.js` |
+| **Token Service (HTS)** | Una colección NFT por edición; supply máximo = tirada | Nadie puede emitir la botella 25 de una tirada de 24 | `createEditionToken`, `mintBottles` |
+| **Custom Royalty Fee (HTS)** | Regalía del artista grabada en el token | La cobra la red en cada reventa, sin depender de un marketplace | `createEditionToken` |
+| **Airdrop (HIP-904)** | Entrega del NFT a quien reclama | El consumidor no paga comisiones | `transferToBuyer` |
+| **Consensus Service (HCS)** | Un topic por edición: creación, embotellado, despachos y reclamos | Fecha y orden por consenso: nadie reescribe la historia, ni nosotros | `createProvenanceTopic`, `submitEvent` |
+| **Mirror Node** | La página pública lee trazabilidad, dueños y regalía desde la red | Cualquiera verifica sin confiar en nuestro servidor. Si el servidor pierde su índice, el estado de los reclamos se reconstruye desde HCS | `getProvenance`, `getOwner`, `getTokenInfo` |
+| **IPFS (Pinata)** | Arte de la etiqueta y metadata HIP-412 (opcional, con `PINATA_JWT`) | La etiqueta sobrevive aunque la plataforma cierre | `lib/ipfs.js` |
+
+**Costos en Hedera** (tarifas publicadas en USD, se pagan en HBAR): ≈ USD 2 por edición (colección con regalía) y ≈ USD 0,12 por botella reclamada (emisión 0,02 + entrega 0,10). Fuente: https://docs.hedera.com/networks/fees
+
+## Stack tecnológico
+
+- **Backend:** Node.js 20+, Express, `@hiero-ledger/sdk` (Hedera SDK), Multer (subida de imágenes), `qrcode`.
+- **Frontend:** HTML, CSS y JavaScript sin framework (ES modules), mobile first.
+- **Red:** Hedera Testnet (HTS, HCS, Mirror Node REST API). IPFS opcional vía Pinata.
+- **Persistencia:** índice JSON local (`data/db.json`). La fuente de verdad de propiedad y trazabilidad es Hedera.
+- **Deploy:** Render (plan gratuito), con despliegue automático desde `main`.
+- **Tests:** `node:test` (sin dependencias extra).
 
 ## Arquitectura
 
@@ -50,49 +66,89 @@ flowchart LR
   BE --> IPFS[IPFS / Pinata]
 ```
 
-## Cómo correrlo
+## Instalación
 
-Requisitos: Node 20 o superior y una cuenta de Hedera Testnet con HBAR de prueba.
+Requisitos: Node 20 o superior y una cuenta de **Hedera Testnet** con HBAR de prueba.
 
-1. Creá una cuenta de Testnet en [HashPack](https://www.hashpack.app) y cargale HBAR desde el [faucet](https://portal.hedera.com/faucet).
-2. Obtené la clave DER con [`seed-to-der.js`](https://github.com/henrytongv/hedera-cli-basics/blob/main/seed-to-der.js) (valor *Legacy Ed25519 DER*). **Solo cuentas de prueba, nunca subas la clave al repo.**
-3. Configurá y arrancá:
+1. Creá una cuenta de Testnet en https://portal.hedera.com (te da el Account ID y la clave privada en formato DER, con 1.000 HBAR de prueba). Alternativa: una cuenta de Testnet en [HashPack](https://www.hashpack.app) y la clave obtenida con [`seed-to-der.js`](https://github.com/henrytongv/hedera-cli-basics/blob/main/seed-to-der.js) (valor *Legacy Ed25519 DER*).
+2. Instalá y configurá:
 
 ```bash
+git clone https://github.com/bucherm705-web/lacre.git
+cd lacre
 npm install
 cp .env.sample .env      # completá OPERATOR_ID y OPERATOR_KEY
 npm start                # http://localhost:3001
 ```
 
-Sin `OPERATOR_ID`/`OPERATOR_KEY` la app arranca en **modo simulado** (nada sale a la red).
+**Nunca subas el `.env` al repo** (ya está en `.gitignore`). Sin `OPERATOR_ID`/`OPERATOR_KEY`, la app arranca en **modo simulado** y nada sale a la red.
 
-### Desplegar (Render o Railway)
+Variables de entorno (`.env.sample`):
 
-- Build: `npm install`. Start: `npm start`.
-- Variables: las del `.env` más `PUBLIC_URL` con la URL del deploy (los QR apuntan ahí).
-- `data/db.json` es local y en un plan gratuito se borra al redeployar. Para la demo, creá la edición después del último deploy.
+| Variable | Para qué |
+| --- | --- |
+| `OPERATOR_ID` | Cuenta de Hedera Testnet que paga las transacciones (`0.0.xxxxxx`) |
+| `OPERATOR_KEY` | Clave privada de esa cuenta, en formato DER (ED25519 o ECDSA) |
+| `PUBLIC_URL` | URL pública de la app; los QR y la metadata apuntan ahí |
+| `ADMIN_PASSWORD` | Opcional: clave de la bodega para crear ediciones y registrar movimientos |
+| `PINATA_JWT` | Opcional: publica el arte y la metadata en IPFS |
 
-## Flujo de demo (3 minutos)
+## Despliegue (Render)
 
-1. **Lanzar una edición** de 12 botellas con la etiqueta de un artista. Mostrá en HashScan la colección y su *royalty fee*.
-2. **Imprimir QR y códigos**: la hoja que la bodega pega en cada botella.
-3. **Registrar un paso**: "Embotellado" y "Llegada a punto de venta".
-4. Con el celular, escaneá el QR de la botella 3: **"Botella auténtica, sin reclamar"**. Reclamala con su código y tu cuenta de HashPack. El NFT llega a tu billetera.
-5. Escaneá el mismo QR otra vez, como si fuera una copia: **"Esta botella ya tiene dueño"**. Ese es el momento del pitch.
+1. En https://dashboard.render.com: **New › Web Service** y conectá este repositorio.
+2. Runtime **Node**, Build Command `npm install`, Start Command `npm start`, instancia **Free**.
+3. Variables de entorno: `OPERATOR_ID`, `OPERATOR_KEY`, `ADMIN_PASSWORD` y `PUBLIC_URL` (la URL que asigna Render, por ejemplo `https://lacre.onrender.com`).
+4. **Deploy**. Cada push a `main` vuelve a desplegar.
+
+El disco del plan gratuito se borra en cada reinicio. Por eso:
+- La edición de demostración vive en `seed/` (sin los códigos secretos, solo su hash) y se restaura al arrancar.
+- El estado de los reclamos se reconstruye desde los mensajes HCS de cada edición.
+
+## Testing
+
+### Pruebas automáticas
+
+```bash
+npm test
+```
+
+Levantan el servidor en **modo simulado** con datos temporales (no usan la red ni tu `.env`) y verifican el flujo completo:
+
+1. La app arranca en modo simulado.
+2. La bodega lanza una edición con regalía; los datos incompletos se rechazan.
+3. Un movimiento queda en el libro de trazabilidad.
+4. La hoja de impresión trae un QR y un código por botella.
+5. Una botella nueva figura auténtica y sin reclamar.
+6. Un código equivocado no reclama la botella.
+7. El código correcto entrega la botella y registra el reclamo.
+8. **Un segundo reclamo (QR copiado) es rechazado.**
+9. Una botella inexistente devuelve 404.
+
+### Prueba manual en Testnet
+
+1. Con el `.env` completo, `npm start` y abrí http://localhost:3001.
+2. **Lanzar una edición**: completá la ficha y subí la imagen de la etiqueta. Verificá en HashScan el token (supply = tirada) y su *royalty fee*.
+3. **Imprimir QR y códigos** desde la página de la edición.
+4. **Registrar un movimiento** (por ejemplo, Embotellado) y verificalo en el topic HCS en HashScan.
+5. Abrí el QR de una botella: debe decir **"Botella auténtica, sin reclamar"**.
+6. Reclamala con su código y una cuenta de Testnet: el NFT pasa a esa cuenta (verificalo en HashScan).
+7. Volvé a abrir el mismo QR: debe decir **"Esta botella ya tiene dueño"**, y un nuevo reclamo debe ser rechazado.
 
 ## Modelo de negocio
 
-- **Bodega**: USD 0,20–0,50 por botella certificada (el costo en Hedera es de centavos) o plan anual por bodega.
-- **Datos y fidelización**: panel con quién reclamó, dónde y cuándo. Beneficios para dueños de NFT (preventa de la próxima edición, visitas, catas).
+- **Bodega**: USD 0,30–0,50 por botella certificada (costo en Hedera ≈ USD 0,12) o plan anual por bodega.
+- **Datos y fidelización**: panel con quién reclamó, dónde y cuándo; beneficios para quienes tienen el certificado (preventa, visitas, catas).
 - **Comisión** en reventas del mercado secundario.
 - **Artista**: no paga. Cobra su honorario de la bodega más regalías.
+- Hipótesis del primer año: 30 bodegas × 2 ediciones × 1.500 botellas × USD 0,40 = USD 36.000.
 
-## Próximos pasos
+## Roadmap
 
-- Etiqueta NFC con firma criptográfica además del QR.
-- Reclamo sin billetera (cuenta creada por email con alias de Hedera).
-- Pagos de regalías en USDC y panel para el artista.
-- Agente (Hedera Agent Kit) que detecta patrones de escaneo sospechosos (mismo QR en varias ciudades).
+- Chip NFC con firma criptográfica bajo la cápsula, además del QR.
+- Reclamo sin billetera (cuenta creada a partir del email).
+- Panel del artista con regalías en USDC.
+- Agente con Hedera Agent Kit que detecta escaneos sospechosos (el mismo QR en varias ciudades).
+- Firma de los movimientos con la billetera de cada actor (distribuidor, vinoteca).
 
 ## Licencia
 
