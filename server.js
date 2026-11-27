@@ -21,7 +21,8 @@ const CHAIN_EVENTS = { EMBOTELLADO: 'Embotellado', DESPACHO: 'Despacho', VINOTEC
 const app = express()
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } })
 app.use(express.json())
-app.use('/media', express.static(UPLOADS_DIR))
+// La metadata y el arte de los NFT tienen que poder leerse desde exploradores y billeteras (HashScan, HashPack).
+app.use('/media', (_req, res, next) => { res.set('Access-Control-Allow-Origin', '*'); next() }, express.static(UPLOADS_DIR))
 app.use(express.static(path.resolve('public'), { extensions: ['html'] }))
 
 function requireWinery(req, res, next) {
