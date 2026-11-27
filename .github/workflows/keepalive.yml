@@ -1,0 +1,13 @@
+# Mantiene despierta la demo pública (Render gratis duerme el servicio tras 15 minutos sin visitas).
+name: Mantener la demo despierta
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Visitar la demo
+        run: curl -fsS --max-time 120 https://lacre.onrender.com/api/config > /dev/null

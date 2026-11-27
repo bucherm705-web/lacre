@@ -10,6 +10,12 @@ Ediciones limitadas de vino con etiqueta de artista. Cada botella es un certific
 - **Libro de trazabilidad (HCS):** https://hashscan.io/testnet/topic/0.0.11639170
 - **Validación del problema:** [docs/VALIDACION.md](docs/VALIDACION.md)
 
+| La cava de ediciones | Una botella auténtica, sin reclamar |
+| --- | --- |
+| ![La cava: ediciones como etiquetas en un estante](docs/img/cava.jpg) | ![Botella auténtica con sello dorado y formulario de reclamo](docs/img/botella-autentica.jpg) |
+| **El mismo QR, copiado: "ya tiene dueño"** | **La edición y su libro de trazabilidad (HCS)** |
+| ![Sello rojo "Ya tiene dueño" sobre la etiqueta](docs/img/botella-ya-tiene-dueno.jpg) | ![Ficha de la edición con tirada, regalía y trazabilidad](docs/img/edicion.jpg) |
+
 Proyecto del equipo **Lacre** (Maria Jose Ortiz y Victoria Bucher) para el **VÉRTICE Hackathon, Track Hedera** (Mendoza, 2026).
 
 > Nota sobre la carga inicial: el servidor gratuito de Render se duerme después de 15 minutos sin visitas. La primera visita puede tardar unos 50 segundos.
