@@ -80,6 +80,24 @@ async function eventsFor(e) {
   }
 }
 
+// Hedera es la fuente de verdad: si el índice local se perdió (por ejemplo, al reiniciar el
+// servidor), el estado de cada reclamo se reconstruye desde los mensajes del topic HCS.
+function syncClaims(e, events) {
+  let changed = false
+  for (const x of events) {
+    const d = x.data
+    if (d?.type !== 'BOTELLA_RECLAMADA') continue
+    const b = e.bottleState[d.serial]
+    if (b && !b.claimedBy) {
+      b.claimedBy = d.to || d.actor
+      b.claimedAt = d.date
+      b.claimTx = d.transferTx
+      changed = true
+    }
+  }
+  if (changed) save()
+}
+
 app.get('/api/config', (_req, res) => {
   res.json({
     mode: ledger.mode,
@@ -187,6 +205,7 @@ app.get('/api/editions/:tokenId', async (req, res) => {
   const e = findEdition(req.params.tokenId)
   if (!e) return res.status(404).json({ error: 'No hay ninguna edición con ese token' })
   const [{ events, fromChain }, info] = await Promise.all([eventsFor(e), ledger.getTokenInfo(e.tokenId).catch(() => null)])
+  syncClaims(e, events)
   const bottles = Object.entries(e.bottleState).map(([serial, b]) => ({ serial: Number(serial), claimed: Boolean(b.claimedBy), scans: b.scans }))
   res.json({ edition: publicEdition(e), bottles, events, chain: info, verifiedOnChain: LIVE && Boolean(info) && fromChain })
 })
@@ -197,7 +216,7 @@ app.get('/api/editions/:tokenId/labels', requireWinery, (req, res) => {
   if (!e) return res.status(404).json({ error: 'No hay ninguna edición con ese token' })
   res.json({
     edition: publicEdition(e),
-    labels: Object.entries(e.bottleState).map(([serial, b]) => ({ serial: Number(serial), code: b.code, url: bottleUrl(e.tokenId, serial), claimed: Boolean(b.claimedBy) }))
+    labels: Object.entries(e.bottleState).map(([serial, b]) => ({ serial: Number(serial), code: b.code || '······', url: bottleUrl(e.tokenId, serial), claimed: Boolean(b.claimedBy) }))
   })
 })
 
@@ -230,6 +249,7 @@ app.get('/api/bottles/:tokenId/:serial', async (req, res) => {
   b.scans += 1
   save()
   const [{ events }, owner] = await Promise.all([eventsFor(e), ledger.getOwner(e.tokenId, Number(req.params.serial)).catch(() => null)])
+  syncClaims(e, events)
   res.json({
     edition: publicEdition(e),
     serial: Number(req.params.serial),
@@ -250,6 +270,7 @@ app.post('/api/bottles/:tokenId/:serial/claim', async (req, res) => {
     const serial = Number(req.params.serial)
     const b = e?.bottleState[serial]
     if (!e || !b) return res.status(404).json({ error: 'Esta botella no existe en ninguna edición registrada' })
+    syncClaims(e, (await eventsFor(e)).events)
     if (b.claimedBy) return res.status(409).json({ error: `Esta botella ya fue reclamada el ${new Date(b.claimedAt).toLocaleDateString('es-AR')}. Si la acabás de comprar sin abrir, puede ser una copia: avisale a la bodega.` })
     if (b.failed >= MAX_FAILED_CLAIMS) return res.status(423).json({ error: 'Esta botella quedó bloqueada por demasiados intentos. Contactá a la bodega.' })
     const account = String(req.body.account || '').trim()
