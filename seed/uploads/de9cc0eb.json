@@ -1,0 +1,18 @@
+{
+  "name": "Cumbre Negra 2022",
+  "creator": "Lucía Ferreyra",
+  "description": "Edición limitada de 12 botellas de Bodega Los Cerros con etiqueta de Lucía Ferreyra. El cordón del Plata desde la última hilera del viñedo, en la semana de cosecha. Xilografía en tres tintas.",
+  "image": "https://lacre.onrender.com/media/de9cc0eb.jpg",
+  "type": "image/jpeg",
+  "format": "HIP412@2.0.0",
+  "properties": {
+    "winery": "Bodega Los Cerros",
+    "varietal": "Malbec",
+    "vintage": "2022",
+    "region": "Gualtallary, Tupungato",
+    "bottles": 12,
+    "labelSha256": "97a75dc03b636032b120f66b88648070cd04f8a0bdaf197523b09da549580db4",
+    "traceTopic": "0.0.11639170",
+    "royaltyPct": 10
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "works": [],
+  "editions": [
+    {
+      "id": "de9cc0eb",
+      "tokenId": "0.0.11639171",
+      "topicId": "0.0.11639170",
+      "winery": "Bodega Los Cerros",
+      "wine": "Cumbre Negra",
+      "varietal": "Malbec",
+      "vintage": "2022",
+      "region": "Gualtallary, Tupungato",
+      "artist": "Lucía Ferreyra",
+      "artistAccount": "0.0.11639168",
+      "labelStory": "El cordón del Plata desde la última hilera del viñedo, en la semana de cosecha. Xilografía en tres tintas.",
+      "bottles": 12,
+      "royaltyPct": 10,
+      "royaltyCollector": "0.0.11639168",
+      "royaltyFallback": false,
+      "imageHash": "97a75dc03b636032b120f66b88648070cd04f8a0bdaf197523b09da549580db4",
+      "imageUri": "/media/de9cc0eb.jpg",
+      "metadataUri": "https://lacre.onrender.com/media/de9cc0eb.json",
+      "createTx": "0.0.11597776@1795808368.520473013",
+      "createdAt": "2026-11-27T19:39:36.640Z",
+      "bottleState": {
+        "1": {
+          "codeHash": "07537fb99d774153d7aeb3799412042bc7e39eefcacbbf9437586c386ed682d9",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "2": {
+          "codeHash": "9140e106974c07f70d4334834213164bc90ffc54c2fb214b806fe049057fc251",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "3": {
+          "codeHash": "fbbfc55687d8891976715a52178e426d3c0f956b022eb36978fe39de325404d6",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "4": {
+          "codeHash": "e68a9d28711e9328c02e91ac84a7ecd5554a5ab3ee41b289afe1e06980a79b64",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "5": {
+          "codeHash": "c6b0ba4e65a14904e1743bb5958b42d326c0edeaf374d2aa8dfa26568977201e",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "6": {
+          "codeHash": "208172ba63354e4b758408224030af46dbbf371420fea4aa6c46341d92e287de",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "7": {
+          "codeHash": "6d52fcf6be5b42b71b2119252600b6b7e63d48032ea59f0ae8dfc89b8a391d36",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "8": {
+          "codeHash": "774d4351bcfafe914051bec61be859b4a331f9aac42f83be6fc6e81a63d61181",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "9": {
+          "codeHash": "afb5dd1fe165f6370e7480ba0f9ae6351a223b85a205a11ab972f721a0dca9fe",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "10": {
+          "codeHash": "0eda5a482f6d08b50a8101f097217b95457a199676f338effbe0d97cd8c7d64c",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "11": {
+          "codeHash": "dd382822989a75f0f5c3b68e47177d2e7f7e608b39a0d5c688fdb3ead323ea3a",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        },
+        "12": {
+          "codeHash": "32504e8c230f12efd59270e7742ee83abd4260b30d197c3f66a4ceedf3f7ff76",
+          "claimedBy": null,
+          "claimedAt": null,
+          "claimTx": null,
+          "scans": 0,
+          "failed": 0
+        }
+      },
+      "events": [
+        {
+          "sequenceNumber": 1,
+          "transactionId": "0.0.11597776@1795808368.770177943",
+          "data": {
+            "v": 1,
+            "type": "EDICION_CREADA",
+            "tokenId": "0.0.11639171",
+            "actor": "Bodega Los Cerros",
+            "detail": "12 botellas numeradas. Etiqueta de Lucía Ferreyra, huella SHA-256 97a75dc03b636032…",
+            "bottles": 12,
+            "labelSha256": "97a75dc03b636032b120f66b88648070cd04f8a0bdaf197523b09da549580db4",
+            "date": "2026-11-27T19:39:36.640Z"
+          },
+          "consensusTimestamp": "1795808378.089999914"
+        },
+        {
+          "sequenceNumber": 2,
+          "transactionId": "0.0.11597776@1795808372.147470924",
+          "data": {
+            "v": 1,
+            "type": "EMBOTELLADO",
+            "tokenId": "0.0.11639171",
+            "actor": "Bodega Los Cerros",
+            "detail": "12 botellas numeradas a mano, lote L-2211.",
+            "date": "2026-11-27T19:39:38.173Z"
+          },
+          "consensusTimestamp": "1795808379.608999968"
+        },
+        {
+          "sequenceNumber": 3,
+          "transactionId": "0.0.11597776@1795808372.246900616",
+          "data": {
+            "v": 1,
+            "type": "DESPACHO",
+            "tokenId": "0.0.11639171",
+            "actor": "Distribuidora Andina",
+            "detail": "6 botellas despachadas a Mendoza capital.",
+            "date": "2026-11-27T19:39:39.619Z"
+          },
+          "consensusTimestamp": "1795808380.644000053"
+        },
+        {
+          "sequenceNumber": 4,
+          "transactionId": "0.0.11597776@1795808372.661744711",
+          "data": {
+            "v": 1,
+            "type": "VINOTECA",
+            "tokenId": "0.0.11639171",
+            "actor": "Vinoteca del Museo",
+            "detail": "6 botellas en exhibición, góndola de ediciones de autor.",
+            "date": "2026-11-27T19:39:40.654Z"
+          },
+          "consensusTimestamp": "1795808382.002000093"
+        }
+      ]
+    }
+  ]
+}
