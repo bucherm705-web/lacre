@@ -20,7 +20,12 @@ Ediciones limitadas de vino con etiqueta de artista. Cada botella es un certific
 | **El mismo QR, copiado: "ya tiene dueño"** | **La edición y su libro de trazabilidad (HCS)** |
 | ![Sello rojo "Ya tiene dueño" sobre la etiqueta](docs/img/botella-ya-tiene-dueno.jpg) | ![Ficha de la edición con tirada, regalía y trazabilidad](docs/img/edicion.jpg) |
 
-Proyecto del equipo **Lacre** (Maria Jose Ortiz y Victoria Bucher) para el **VÉRTICE Hackathon, Track Hedera** (Mendoza, 2026).
+Proyecto del equipo **Lacre** para el **VÉRTICE Hackathon, Track Hedera** (Mendoza, 2026).
+
+| Integrante | Rol |
+| --- | --- |
+| **Maria Jose Ortiz** | Desarrollo e integración con Hedera: tokens, reclamo único, trazabilidad en HCS y despliegue de la demo. |
+| **Victoria Bucher** | Artista gráfica: identidad visual de Lacre y dirección de arte de las etiquetas. También producto, modelo de negocio y pitch. |
 
 > Nota sobre la carga inicial: el servidor gratuito de Render se duerme después de 15 minutos sin visitas. La primera visita puede tardar unos 50 segundos.
 
