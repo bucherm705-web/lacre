@@ -10,6 +10,10 @@ Ediciones limitadas de vino con etiqueta de artista. Cada botella es un certific
 - **Libro de trazabilidad (HCS):** https://hashscan.io/testnet/topic/0.0.11639170
 - **Validación del problema:** [docs/VALIDACION.md](docs/VALIDACION.md)
 
+![Simulación de la botella final: frente con la etiqueta de la artista, dorso con el QR y cuello sellado con lacre](docs/img/botella-final.jpg)
+
+*Simulación del producto final (render 3D): al frente, la etiqueta de la artista; al dorso, el QR para verificar antes de pagar; en el cuello, el lacre que tapa el código para reclamar el certificado.*
+
 | La cava de ediciones | Una botella auténtica, sin reclamar |
 | --- | --- |
 | ![La cava: ediciones como etiquetas en un estante](docs/img/cava.jpg) | ![Botella auténtica con sello dorado y formulario de reclamo](docs/img/botella-autentica.jpg) |
