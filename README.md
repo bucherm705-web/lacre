@@ -14,6 +14,8 @@ Ediciones limitadas de vino con etiqueta de artista. Cada botella es un certific
 
 *Simulación del producto final (render 3D): al frente, la etiqueta de la artista; al dorso, el QR para verificar antes de pagar; en el cuello, el lacre que tapa el código para reclamar el certificado.*
 
+> La edición demo (Bodega Los Cerros, etiqueta de Lucía Ferreyra) es ficticia: la creamos para mostrar el flujo completo en Testnet.
+
 | La cava de ediciones | Una botella auténtica, sin reclamar |
 | --- | --- |
 | ![La cava: ediciones como etiquetas en un estante](docs/img/cava.jpg) | ![Botella auténtica con sello dorado y formulario de reclamo](docs/img/botella-autentica.jpg) |
